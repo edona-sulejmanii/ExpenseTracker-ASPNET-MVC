@@ -29,8 +29,16 @@
         <input asp-for="SearchTerm" class="form-control" placeholder="Shkruaj përshkrimin..." />
     </div>
     <div class="col-md-3 d-flex gap-2">
-        <button type="submit" class="btn btn-outline-primary">Kërko</button>
+        <button type="submit" name="sortOrder" value="@Model.SortOrder" class="btn btn-outline-primary">Kërko</button>
         <a asp-action="Index" class="btn btn-outline-secondary">Pastro</a>
+    </div>
+    <div class="col-12 d-flex flex-wrap gap-2">
+        <button type="submit" name="sortOrder" value="newest" class="btn btn-sm btn-outline-primary">
+            Nga më i riu te më i vjetri
+        </button>
+        <button type="submit" name="sortOrder" value="oldest" class="btn btn-sm btn-outline-secondary">
+            Nga më i vjetri te më i riu
+        </button>
     </div>
 </form>
 
