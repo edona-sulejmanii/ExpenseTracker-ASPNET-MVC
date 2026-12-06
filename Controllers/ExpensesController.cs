@@ -7,7 +7,7 @@ namespace ExpenseTrackerApp.Controllers;
 
 public class ExpensesController(ApplicationDbContext context) : Controller
 {
-    public async Task<IActionResult> Index(string? selectedCategory, string? searchTerm)
+    public async Task<IActionResult> Index(string? selectedCategory, string? searchTerm, string? sortOrder)
     {
         var query = context.Expenses.AsNoTracking().AsQueryable();
 
@@ -27,17 +27,23 @@ public class ExpensesController(ApplicationDbContext context) : Controller
             query = query.Where(expense => EF.Functions.Like(expense.Description, pattern, "~"));
         }
 
-        var expenses = await query
-            .OrderByDescending(expense => expense.Date)
-            .ThenByDescending(expense => expense.Id)
-            .ToListAsync();
+        var normalizedSortOrder = string.Equals(sortOrder, "oldest", StringComparison.OrdinalIgnoreCase)
+            ? "oldest"
+            : "newest";
+
+        var orderedQuery = normalizedSortOrder == "oldest"
+            ? query.OrderBy(expense => expense.Date).ThenBy(expense => expense.Id)
+            : query.OrderByDescending(expense => expense.Date).ThenByDescending(expense => expense.Id);
+
+        var expenses = await orderedQuery.ToListAsync();
 
         return View(new ExpenseIndexViewModel
         {
             Expenses = expenses,
             Total = expenses.Sum(expense => expense.Amount),
             SelectedCategory = selectedCategory,
-            SearchTerm = searchTerm
+            SearchTerm = searchTerm,
+            SortOrder = normalizedSortOrder
         });
     }
 
