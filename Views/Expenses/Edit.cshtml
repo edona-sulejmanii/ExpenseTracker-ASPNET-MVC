@@ -1,0 +1,49 @@
+@model ExpenseTrackerApp.Models.Expense
+
+@{
+    ViewData["Title"] = "Ndrysho shpenzimin";
+}
+
+<h1 class="h2 mb-4">Ndrysho shpenzimin</h1>
+
+<div class="row">
+    <div class="col-md-7 col-lg-6">
+        <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="mb-3">
+                <label asp-for="Description" class="form-label">Përshkrimi</label>
+                <input asp-for="Description" class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Amount" class="form-label">Shuma (€)</label>
+                <input asp-for="Amount" class="form-control" type="number" step="any" min="0.0000000000000000000000000001" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Category" class="form-label">Kategoria</label>
+                <select asp-for="Category" class="form-select">
+                    <option value="">Zgjidh kategorinë</option>
+                    <option value="Ushqim">Ushqim</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Studime">Studime</option>
+                    <option value="Argëtim">Argëtim</option>
+                    <option value="Tjetër">Tjetër</option>
+                </select>
+                <span asp-validation-for="Category" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Date" class="form-label">Data</label>
+                <input asp-for="Date" class="form-control" type="date" />
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Ruaj ndryshimet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Anulo</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

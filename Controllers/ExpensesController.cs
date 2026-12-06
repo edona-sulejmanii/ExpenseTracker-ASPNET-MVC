@@ -1,0 +1,133 @@
+using ExpenseTrackerApp.Data;
+using ExpenseTrackerApp.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace ExpenseTrackerApp.Controllers;
+
+public class ExpensesController(ApplicationDbContext context) : Controller
+{
+    public async Task<IActionResult> Index(string? selectedCategory, string? searchTerm)
+    {
+        var query = context.Expenses.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(selectedCategory))
+        {
+            query = query.Where(expense => expense.Category == selectedCategory);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            searchTerm = searchTerm.Trim();
+            var escapedSearchTerm = searchTerm
+                .Replace("~", "~~")
+                .Replace("%", "~%")
+                .Replace("_", "~_");
+            var pattern = $"%{escapedSearchTerm}%";
+            query = query.Where(expense => EF.Functions.Like(expense.Description, pattern, "~"));
+        }
+
+        var expenses = await query
+            .OrderByDescending(expense => expense.Date)
+            .ThenByDescending(expense => expense.Id)
+            .ToListAsync();
+
+        return View(new ExpenseIndexViewModel
+        {
+            Expenses = expenses,
+            Total = expenses.Sum(expense => expense.Amount),
+            SelectedCategory = selectedCategory,
+            SearchTerm = searchTerm
+        });
+    }
+
+    [HttpGet]
+    public IActionResult Create()
+    {
+        return View(new Expense { Date = DateTime.Today });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("Description,Amount,Category,Date")] Expense expense)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(expense);
+        }
+
+        context.Expenses.Add(expense);
+        await context.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var expense = await context.Expenses.FindAsync(id);
+        return expense is null ? NotFound() : View(expense);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Description,Amount,Category,Date")] Expense expense)
+    {
+        if (id != expense.Id)
+        {
+            return BadRequest();
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(expense);
+        }
+
+        var existingExpense = await context.Expenses.FindAsync(id);
+        if (existingExpense is null)
+        {
+            return NotFound();
+        }
+
+        existingExpense.Description = expense.Description;
+        existingExpense.Amount = expense.Amount;
+        existingExpense.Category = expense.Category;
+        existingExpense.Date = expense.Date;
+
+        await context.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Delete(int? id)
+    {
+        if (id is null)
+        {
+            return NotFound();
+        }
+
+        var expense = await context.Expenses
+            .FirstOrDefaultAsync(item => item.Id == id);
+
+        return expense is null ? NotFound() : View(expense);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var expense = await context.Expenses.FindAsync(id);
+        if (expense is null)
+        {
+            return NotFound();
+        }
+
+        context.Expenses.Remove(expense);
+        await context.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+}

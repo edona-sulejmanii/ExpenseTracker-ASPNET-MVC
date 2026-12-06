@@ -1,0 +1,28 @@
+@model ExpenseTrackerApp.Models.Expense
+
+@{
+    ViewData["Title"] = "Fshi shpenzimin";
+}
+
+<h1 class="h2 mb-4">Fshi shpenzimin</h1>
+
+<div class="alert alert-warning">
+    <p class="mb-0">A je i sigurt që dëshiron ta fshish këtë shpenzim?</p>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Përshkrimi</dt>
+    <dd class="col-sm-9">@Model.Description</dd>
+    <dt class="col-sm-3">Shuma</dt>
+    <dd class="col-sm-9">@Model.Amount.ToString("N2") €</dd>
+    <dt class="col-sm-3">Kategoria</dt>
+    <dd class="col-sm-9">@Model.Category</dd>
+    <dt class="col-sm-3">Data</dt>
+    <dd class="col-sm-9">@Model.Date.ToString("dd.MM.yyyy")</dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Fshi</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Anulo</a>
+</form>
