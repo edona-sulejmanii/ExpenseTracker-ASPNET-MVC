@@ -64,7 +64,7 @@
 
 ### Tests for User Story 2
 
-- [ ] T019 [P] [US2] Create registration, login, logout, and password-policy tests in tests/ExpenseTrackerApp.Tests/Controllers/AccountTests.cs
+- [ ] T019 [P] [US2] Create registration, login, logout, password-policy, account-deletion transfer of all user expenses to the initial admin, and post-deletion action rejection tests in tests/ExpenseTrackerApp.Tests/Controllers/AccountTests.cs
 - [ ] T020 [P] [US2] Create owner authorization tests for Expense Edit/Delete in tests/ExpenseTrackerApp.Tests/Controllers/ExpenseOwnershipTests.cs
 - [ ] T021 [P] [US2] Create lockout and 30-minute idle-cookie tests in tests/ExpenseTrackerApp.Tests/Authentication/SessionPolicyTests.cs
 

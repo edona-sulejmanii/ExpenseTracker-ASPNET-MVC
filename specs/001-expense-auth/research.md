@@ -53,13 +53,17 @@
 **Arsyeja**: Plotëson kërkesën për sekretim dhe punon në zhvillim dhe Azure.
 
 **Rregullat e nisjes**:
-- Mungesa e email-it ose fjalëkalimit është gjendje e mundshme; aplikacioni e anashkalon seed-im,
-  pa rënie dhe pa log sekret.
+- Administratori krijohet vetëm nga konfigurimi i nisjes: user-secrets lokalisht dhe
+  App Settings/environment variables në Azure.
+- Nëse mungon email-i ose fjalëkalimi, aplikacioni nis normalisht pa krijuar administrator.
+- Seed-i nuk krijohet në appsettings.json dhe nuk i krijon administratorët nga regjistrimi publik;
+  regjistrimi publik gjithmonë krijon rolin `User`.
 - Fjalëkalimi kontrollohet për minimumi 12 karaktere dhe të paktën një shkronjë të madhe,
   një të vogël, një numër dhe një simbol. Gabimet vlerësohen pa printuar vlerën e fjalëkalimit.
 - Fjalëkalimi nuk shkruhet kurrë në log, appsettings.json, kod ose dokumentacion.
-- Pasi seed-i është i vlefshëm, krijohen rolet, përdoret/ krijohet llogaria me email-in e dhënë,
-  dhe i caktohet roli `Admin`.
+- Pasi seed-i është i vlefshëm, krijohen rolet nëse mungojnë dhe llogaria me email-in e caktuar
+  caktohet roli `Admin`. Seed-i nuk krijon administrator të dytë nëse ekziston tashmë një llogari
+  me rolin `Admin`.
 
 **Alternativat e shqyrtuara**:
 - Sekret i vendosur në kod: refuzohet plotësisht.

@@ -20,8 +20,6 @@ Shtohet ASP.NET Core Identity me cookie authentication dhe rolet Admin dhe User 
 
 **Project Type**: ASP.NET Core MVC monolitik
 
-**Performance Goals**: Veprime standarde pa degradim të dukshëm
-
 **Constraints**: Sekrete nga user-secrets/App Settings/environment variables; cookie punon në HTTP lokal
 
 **Scale/Scope**: Përdorues personalë dhe administratorët e nevojshëm
@@ -46,15 +44,15 @@ Shtohet ASP.NET Core Identity me cookie authentication dhe rolet Admin dhe User 
 
 - Email-i dhe fjalëkalimi lexohen vetëm nga konfigurimi i nisjes; lokalisht nga user-secrets,
   dhe në Azure nga App Settings/environment variables.
-- Administratori fillestar krijohet vetëm nëse konfigurimi është i vlefshëm dhe nuk ekziston ende
-  një llogari me rolin `Admin`. Nëse admini ekziston, seed-i nuk krijon llogari të dytë.
-- Nëse njëri mungon, `AdminSeed` nuk vlerësohet si gabim fatal: aplikacioni vazhdon normalisht,
-  pa krijuar administrator.
+- Administratori fillestar krijohet vetëm nga kjo konfigurimi i nisjes; nuk krijohet nga
+  regjistrimi publik. Nëse mungon email-i ose fjalëkalimi, aplikacioni vazhdon pa krijuar administrator.
 - Fjalëkalimi nuk ruhet në kod, appsettings.json, dokumentacion ose log. Ruajtja verifikon minimumi
   12 karaktere dhe kërkon shkronjë të madhe, të vogël, numër dhe simbol; fjalëkalimi i invaliduar
   nuk shkruhet dhe nuk krijohet administrator.
-- Kur konfigurimi bëhet i vlefshëm në nisjen pasuese, krijohen rolet nëse mungojnë, krijohet ose
-  përdoret llogaria me email-in e caktuar dhe i caktohet roli `Admin`; më pas transferohen OwnerId NULL.
+- Kur konfigurimi është i vlefshëm, krijohen rolet nëse mungojnë dhe llogaria me email-in e caktuar
+  caktohet roli `Admin`; ky seed nuk krijon asnjë administrator të dytë kur ekziston tashmë një llogari
+  me rolin `Admin`. Regjistrimi publik gjithmonë krijon llogari me rolin `User`.
+- Pas seed-it të vlefshëm, transferohen te administratori fillestar shpenzimet me `OwnerId NULL`.
 
 ## Constitution Check
 
