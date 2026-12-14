@@ -9,4 +9,6 @@ public class ExpenseIndexViewModel
     public string? SelectedCategory { get; init; }
 
     public string? SearchTerm { get; init; }
+
+    public string SortOrder { get; init; } = "newest";
 }
