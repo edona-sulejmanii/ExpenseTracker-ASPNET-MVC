@@ -17,6 +17,7 @@
 - Q: Cilat rregulla duhet të ndiqen për fjalëkalimet e përdoruesve? → A: Minimumi 12 karaktere, me shkronjë të madhe, të vogël, numër dhe simbol.
 - Q: Cili rregull duhet të zbatohet pas hyrjeve të dështuara dhe sa kohë duhet të zgjasë një seancë aktive? → A: Bllokim 15-minutësh pas 5 dështimeve; seancë 30-minutëshe pa aktivitet.
 - Q: Çfarë duhet të ndodhë me shpenzimet kur fshihet llogaria e pronarit? → A: Shpenzimet ruhen dhe transferohen te administratori fillestar.
+- Q: Si duhet të krijohet administratori fillestar dhe a mund të zgjedhë regjistrimi publik rolin administrator? → A: Administratori krijohet nga një konfigurim i sigurt në nisjen e parë, me një email të caktuar; regjistrimi publik krijon vetëm përdorues të zakonshëm.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -118,6 +119,8 @@ Në një instalim të ri ekziston një llogari administratori që mund të përd
 - **FR-017**: Pas 5 hyrjeve të dështuara për një llogari, sistemi MUST të bllokojë hyrjet e reja për 15 minuta.
 - **FR-018**: Sesioni i identifikuar MUST të skadojë pas 30 minutash pa aktivitet.
 - **FR-019**: Kur fshihet llogaria e një përdoruesi, sistemit MUST t'i ruajë shpenzimet e tij dhe t'i transferojë te administratori fillestar.
+- **FR-020**: Në nisjen e parë, administratori MUST të krijohet nga konfigurimi i sigurt me email të caktuar dhe pa sekret të koduar në burim.
+- **FR-021**: Regjistrimi publik MUST të krijojë vetëm përdorues me rolin përdorues dhe nuk MUST të lejojë zgjedhjen ose caktimin e rolit administrator.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -140,7 +143,8 @@ Në një instalim të ri ekziston një llogari administratori që mund të përd
 ## Assumptions
 
 - Identifikimi do të përdorë emër ose adresë email unike si identifikues dhe fjalëkalim të zgjedhur nga përdoruesi.
-- Kredencialet e administratorit fillestar do të sigurohen përmes konfigurimit të ambientit ose mekanizmit të sigurt të konfigurimit gjatë instalimit.
+- Administratori fillestar krijohet në nisjen e parë nga konfigurimi i sigurt me email të caktuar; fjalëkalimi furnizohet jashtë kodit dhe deponisë.
+- Regjistrimi publik cakton automatikisht rolin përdorues dhe nuk ekspozon një fushë ose mundësi për zgjedhjen e rolit administrator.
 - Aplikimi do të krijojë një llogari administratori vetëm kur nuk ekziston një llogari tjetër administratori.
 - Politika e fjalëkalimit do të ndjekë praktikën e zakonshme të sigurisë së aplikacioneve web; rregulla specifike shtesë s’janë të dhëna.
 - Lista e shpenzimeve do të jetë publike vetëm për lexim; shpenzimet e përdoruesve individualë nuk duhet të fshehen nga vizitorët nëse nuk kërkohet më tej.
