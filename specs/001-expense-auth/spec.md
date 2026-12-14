@@ -114,11 +114,10 @@ Në një instalim të ri ekziston një llogari administratori që mund të përd
 - **FR-012**: Sistemi MUST të krijojë një administrator fillestar gjatë konfigurimit fillestar.
 - **FR-013**: Kredencialet e administratorit fillestar MUST të sigurohen përmes konfigurimit të jashtëm dhe jo përmes kodit të burimit.
 - **FR-014**: Sistemi MUST të verifikojë të gjitha të dhënat hyrëse të përdoruesve dhe shpenzimeve përpara ruajtjes.
-- **FR-015**: Shpenzimet pa pronar, përfshirë ato të një përdoruesi të fshirë, MUST të ruhen dhe të transferohen te administratori fillestar.
+- **FR-015**: Shpenzimet pa pronar, përfshirë shpenzimet ekzistuese dhe ato të një përdoruesi të fshirë, MUST të ruhen dhe të transferohen te administratori fillestar.
 - **FR-016**: Fjalëkalimet e përdoruesve MUST të kenë të paktën 12 karaktere dhe të përmbajnë shkronjë të madhe, shkronjë të vogël, numër dhe simbol.
 - **FR-017**: Pas 5 hyrjeve të dështuara për një llogari, sistemi MUST të bllokojë hyrjet e reja për 15 minuta.
 - **FR-018**: Sesioni i identifikuar MUST të skadojë pas 30 minutash pa aktivitet.
-- **FR-019**: Kur fshihet llogaria e një përdoruesi, sistemit MUST t'i ruajë shpenzimet e tij dhe t'i transferojë te administratori fillestar.
 - **FR-020**: Në nisjen e parë, administratori MUST të krijohet nga konfigurimi i sigurt me email të caktuar dhe pa sekret të koduar në burim.
 - **FR-021**: Regjistrimi publik MUST të krijojë vetëm përdorues me rolin përdorues dhe nuk MUST të lejojë zgjedhjen ose caktimin e rolit administrator.
 
@@ -145,6 +144,6 @@ Në një instalim të ri ekziston një llogari administratori që mund të përd
 - Identifikimi do të përdorë emër ose adresë email unike si identifikues dhe fjalëkalim të zgjedhur nga përdoruesi.
 - Administratori fillestar krijohet në nisjen e parë nga konfigurimi i sigurt me email të caktuar; fjalëkalimi furnizohet jashtë kodit dhe deponisë.
 - Regjistrimi publik cakton automatikisht rolin përdorues dhe nuk ekspozon një fushë ose mundësi për zgjedhjen e rolit administrator.
-- Aplikimi do të krijojë një llogari administratori vetëm kur nuk ekziston një llogari tjetër administratori.
+- Administratori fillestar krijohet vetëm përmes konfigurimit të sigurt të nisjes. Nëse një administrator ekziston tashmë, seed-i i konfigurimit nuk krijon një administrator të dytë.
 - Politika e fjalëkalimit do të ndjekë praktikën e zakonshme të sigurisë së aplikacioneve web; rregulla specifike shtesë s’janë të dhëna.
 - Lista e shpenzimeve do të jetë publike vetëm për lexim; shpenzimet e përdoruesve individualë nuk duhet të fshehen nga vizitorët nëse nuk kërkohet më tej.

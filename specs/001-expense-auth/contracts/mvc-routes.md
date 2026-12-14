@@ -10,6 +10,8 @@
 | GET | `/Account/Login` | Forma e hyrjes | Vizitor |
 | POST | `/Account/Login` | Hyrje me cookie | Antiforgery |
 | POST | `/Account/Logout` | Përfundon sesionin | Antiforgery; i identifikuar |
+| GET | `/Account/Delete` | Forma e konfirmimit të fshirjes së llogarisë | I identifikuar |
+| POST | `/Account/Delete` | Fshin llogarinë dhe transferon shpenzimet te administratori fillestar | I identifikuar; antiforgery |
 
 ## Veprimet e mbrojtura
 

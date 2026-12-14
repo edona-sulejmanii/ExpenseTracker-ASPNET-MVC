@@ -46,6 +46,8 @@ Shtohet ASP.NET Core Identity me cookie authentication dhe rolet Admin dhe User 
 
 - Email-i dhe fjalëkalimi lexohen vetëm nga konfigurimi i nisjes; lokalisht nga user-secrets,
   dhe në Azure nga App Settings/environment variables.
+- Administratori fillestar krijohet vetëm nëse konfigurimi është i vlefshëm dhe nuk ekziston ende
+  një llogari me rolin `Admin`. Nëse admini ekziston, seed-i nuk krijon llogari të dytë.
 - Nëse njëri mungon, `AdminSeed` nuk vlerësohet si gabim fatal: aplikacioni vazhdon normalisht,
   pa krijuar administrator.
 - Fjalëkalimi nuk ruhet në kod, appsettings.json, dokumentacion ose log. Ruajtja verifikon minimumi
