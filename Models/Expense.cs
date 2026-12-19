@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Identity;
 
 namespace ExpenseTrackerApp.Models;
 
@@ -22,4 +23,8 @@ public class Expense
     [Required(ErrorMessage = "Data është e detyrueshme.")]
     [DataType(DataType.Date)]
     public DateTime Date { get; set; }
+
+    public string? OwnerId { get; set; }
+
+    public IdentityUser? Owner { get; set; }
 }

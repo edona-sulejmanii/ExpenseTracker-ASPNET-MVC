@@ -1,0 +1,50 @@
+name: deploy-expensetracker-edona
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build-test-deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore tests/ExpenseTrackerApp.Tests/ExpenseTrackerApp.Tests.csproj
+
+      - name: Build
+        run: dotnet build tests/ExpenseTrackerApp.Tests/ExpenseTrackerApp.Tests.csproj --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/ExpenseTrackerApp.Tests/ExpenseTrackerApp.Tests.csproj --configuration Release --no-build --no-restore
+
+      - name: Publish
+        run: dotnet publish ExpenseTrackerApp.csproj --configuration Release --no-restore --output "${{ runner.temp }}/expense-tracker-publish"
+
+      - name: Azure login with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: expensetracker-edona
+          package: ${{ runner.temp }}/expense-tracker-publish

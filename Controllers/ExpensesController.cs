@@ -2,14 +2,33 @@ using ExpenseTrackerApp.Data;
 using ExpenseTrackerApp.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace ExpenseTrackerApp.Controllers;
 
 public class ExpensesController(ApplicationDbContext context) : Controller
 {
-    public async Task<IActionResult> Index(string? selectedCategory, string? searchTerm, string? sortOrder)
+    public async Task<IActionResult> Index(
+        string? selectedCategory,
+        string? searchTerm,
+        string? sortOrder,
+        DateTime? dateFrom,
+        DateTime? dateTo)
     {
         var query = context.Expenses.AsNoTracking().AsQueryable();
+
+        if (dateFrom.HasValue)
+        {
+            var startDate = dateFrom.Value.Date;
+            query = query.Where(expense => expense.Date >= startDate);
+        }
+
+        if (dateTo.HasValue && dateTo.Value.Date < DateTime.MaxValue.Date)
+        {
+            var endDateExclusive = dateTo.Value.Date.AddDays(1);
+            query = query.Where(expense => expense.Date < endDateExclusive);
+        }
 
         if (!string.IsNullOrWhiteSpace(selectedCategory))
         {
@@ -43,17 +62,21 @@ public class ExpensesController(ApplicationDbContext context) : Controller
             Total = expenses.Sum(expense => expense.Amount),
             SelectedCategory = selectedCategory,
             SearchTerm = searchTerm,
+            DateFrom = dateFrom?.Date,
+            DateTo = dateTo?.Date,
             SortOrder = normalizedSortOrder
         });
     }
 
     [HttpGet]
+    [Authorize]
     public IActionResult Create()
     {
         return View(new Expense { Date = DateTime.Today });
     }
 
     [HttpPost]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Description,Amount,Category,Date")] Expense expense)
     {
@@ -62,12 +85,14 @@ public class ExpensesController(ApplicationDbContext context) : Controller
             return View(expense);
         }
 
+        expense.OwnerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         context.Expenses.Add(expense);
         await context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id is null)
@@ -76,10 +101,15 @@ public class ExpensesController(ApplicationDbContext context) : Controller
         }
 
         var expense = await context.Expenses.FindAsync(id);
-        return expense is null ? NotFound() : View(expense);
+        if (expense is null)
+            return NotFound();
+        if (!CanManageExpense(expense))
+            return Forbid();
+        return View(expense);
     }
 
     [HttpPost]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, [Bind("Id,Description,Amount,Category,Date")] Expense expense)
     {
@@ -98,6 +128,8 @@ public class ExpensesController(ApplicationDbContext context) : Controller
         {
             return NotFound();
         }
+        if (!CanManageExpense(existingExpense))
+            return Forbid();
 
         existingExpense.Description = expense.Description;
         existingExpense.Amount = expense.Amount;
@@ -109,6 +141,7 @@ public class ExpensesController(ApplicationDbContext context) : Controller
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id is null)
@@ -119,10 +152,15 @@ public class ExpensesController(ApplicationDbContext context) : Controller
         var expense = await context.Expenses
             .FirstOrDefaultAsync(item => item.Id == id);
 
-        return expense is null ? NotFound() : View(expense);
+        if (expense is null)
+            return NotFound();
+        if (!CanManageExpense(expense))
+            return Forbid();
+        return View(expense);
     }
 
     [HttpPost, ActionName("Delete")]
+    [Authorize]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
@@ -131,9 +169,21 @@ public class ExpensesController(ApplicationDbContext context) : Controller
         {
             return NotFound();
         }
+        if (!CanManageExpense(expense))
+            return Forbid();
 
         context.Expenses.Remove(expense);
         await context.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
+    }
+
+    private bool CanManageExpense(Expense expense)
+    {
+        if (User.IsInRole("Admin"))
+            return true;
+
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return !string.IsNullOrEmpty(userId) &&
+               string.Equals(expense.OwnerId, userId, StringComparison.Ordinal);
     }
 }

@@ -9,7 +9,10 @@
         <h1 class="h2 mb-1">Shpenzimet e mia</h1>
         <p class="text-muted mb-0">Mbaj shënim shpenzimet e tua personale.</p>
     </div>
-    <a class="btn btn-primary" asp-action="Create">Shto shpenzim</a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-primary" asp-action="Create">Shto shpenzim</a>
+    }
 </div>
 
 <form asp-action="Index" method="get" class="row g-3 align-items-end mb-4">
@@ -27,6 +30,14 @@
     <div class="col-md-5">
         <label asp-for="SearchTerm" class="form-label">Kërko në përshkrim</label>
         <input asp-for="SearchTerm" class="form-control" placeholder="Shkruaj përshkrimin..." />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="DateFrom" class="form-label">Nga data</label>
+        <input asp-for="DateFrom" type="date" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="DateTo" class="form-label">Deri te data</label>
+        <input asp-for="DateTo" type="date" class="form-control" />
     </div>
     <div class="col-md-3 d-flex gap-2">
         <button type="submit" name="sortOrder" value="@Model.SortOrder" class="btn btn-outline-primary">Kërko</button>
@@ -72,10 +83,20 @@ else
                         <td>@expense.Category</td>
                         <td class="text-end">@expense.Amount.ToString("N2") €</td>
                         <td>
-                            <div class="d-flex gap-2">
-                                <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@expense.Id">Ndrysho</a>
-                                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@expense.Id">Fshi</a>
-                            </div>
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                                var canManage = User.IsInRole("Admin") ||
+                                    (!string.IsNullOrEmpty(currentUserId) &&
+                                     string.Equals(expense.OwnerId, currentUserId, StringComparison.Ordinal));
+                                if (canManage)
+                                {
+                                    <div class="d-flex gap-2">
+                                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@expense.Id">Ndrysho</a>
+                                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@expense.Id">Fshi</a>
+                                    </div>
+                                }
+                            }
                         </td>
                     </tr>
                 }
