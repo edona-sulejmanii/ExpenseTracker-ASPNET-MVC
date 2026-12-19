@@ -31,6 +31,14 @@
         <label asp-for="SearchTerm" class="form-label">Kërko në përshkrim</label>
         <input asp-for="SearchTerm" class="form-control" placeholder="Shkruaj përshkrimin..." />
     </div>
+    <div class="col-md-3">
+        <label asp-for="DateFrom" class="form-label">Nga data</label>
+        <input asp-for="DateFrom" type="date" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="DateTo" class="form-label">Deri te data</label>
+        <input asp-for="DateTo" type="date" class="form-control" />
+    </div>
     <div class="col-md-3 d-flex gap-2">
         <button type="submit" name="sortOrder" value="@Model.SortOrder" class="btn btn-outline-primary">Kërko</button>
         <a asp-action="Index" class="btn btn-outline-secondary">Pastro</a>

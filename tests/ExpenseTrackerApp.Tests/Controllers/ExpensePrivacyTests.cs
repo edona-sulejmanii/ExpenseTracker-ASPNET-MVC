@@ -44,8 +44,7 @@ public sealed class ExpensePrivacyTests : IDisposable
         await _db.SaveChangesAsync();
 
         var controller = new ExpenseTrackerApp.Controllers.ExpensesController(_db);
-        var result = await controller.Index(null, null, null);
-
+        var result = await controller.Index(null, null, null, null, null);
         var view = Assert.IsType<ViewResult>(result);
         var model = Assert.IsType<ExpenseIndexViewModel>(view.Model);
         Assert.All(model.Expenses, item => Assert.Null(item.Owner));

@@ -47,12 +47,63 @@ public sealed class ExpensesPublicTests : IDisposable
         await _dbContext.SaveChangesAsync();
 
         var controller = new ExpensesController(_dbContext);
-        var result = await controller.Index(null, null, null);
+               var result = await controller.Index(null, null, null, null, null);
 
         var view = Assert.IsType<ViewResult>(result);
         var model = Assert.IsType<ExpenseIndexViewModel>(view.Model);
         Assert.Equal(2, model.Expenses.Count);
         Assert.Equal(900, model.Total);
+    }
+
+    [Fact]
+    public async Task IndexFiltersInclusivelyByDateAndTotalsOnlyMatchingExpenses()
+    {
+        _dbContext.Expenses.AddRange(
+            new Expense
+            {
+                Description = "Para intervalit",
+                Amount = 10,
+                Category = "Ushqim",
+                Date = new DateTime(2026, 12, 9, 23, 59, 0)
+            },
+            new Expense
+            {
+                Description = "Në fillim",
+                Amount = 20,
+                Category = "Ushqim",
+                Date = new DateTime(2026, 12, 10, 0, 0, 0)
+            },
+            new Expense
+            {
+                Description = "Në fund",
+                Amount = 30,
+                Category = "Transport",
+                Date = new DateTime(2026, 12, 14, 23, 59, 0)
+            },
+            new Expense
+            {
+                Description = "Pas intervalit",
+                Amount = 40,
+                Category = "Ushqim",
+                Date = new DateTime(2026, 12, 15, 0, 0, 0)
+            });
+        await _dbContext.SaveChangesAsync();
+
+        var controller = new ExpensesController(_dbContext);
+        var result = await controller.Index(
+            "Transport",
+            null,
+            null,
+            new DateTime(2026, 12, 10),
+            new DateTime(2026, 12, 14));
+
+        var view = Assert.IsType<ViewResult>(result);
+        var model = Assert.IsType<ExpenseIndexViewModel>(view.Model);
+        var expense = Assert.Single(model.Expenses);
+        Assert.Equal("Në fund", expense.Description);
+        Assert.Equal(30, model.Total);
+        Assert.Equal(new DateTime(2026, 12, 10), model.DateFrom);
+        Assert.Equal(new DateTime(2026, 12, 14), model.DateTo);
     }
 
     [Fact]
@@ -77,8 +128,7 @@ public sealed class ExpensesPublicTests : IDisposable
         await _dbContext.SaveChangesAsync();
 
         var controller = new ExpensesController(_dbContext);
-        var result = await controller.Index(null, null, null);
-
+        var result = await controller.Index(null, null, null, null, null);
         var view = Assert.IsType<ViewResult>(result);
         var model = Assert.IsType<ExpenseIndexViewModel>(view.Model);
         var expense = Assert.Single(model.Expenses);

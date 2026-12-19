@@ -10,5 +10,9 @@ public class ExpenseIndexViewModel
 
     public string? SearchTerm { get; init; }
 
+    public DateTime? DateFrom { get; init; }
+
+    public DateTime? DateTo { get; init; }
+
     public string SortOrder { get; init; } = "newest";
 }

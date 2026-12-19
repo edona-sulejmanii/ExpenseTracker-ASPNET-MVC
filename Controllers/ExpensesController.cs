@@ -9,9 +9,26 @@ namespace ExpenseTrackerApp.Controllers;
 
 public class ExpensesController(ApplicationDbContext context) : Controller
 {
-    public async Task<IActionResult> Index(string? selectedCategory, string? searchTerm, string? sortOrder)
+    public async Task<IActionResult> Index(
+        string? selectedCategory,
+        string? searchTerm,
+        string? sortOrder,
+        DateTime? dateFrom,
+        DateTime? dateTo)
     {
         var query = context.Expenses.AsNoTracking().AsQueryable();
+
+        if (dateFrom.HasValue)
+        {
+            var startDate = dateFrom.Value.Date;
+            query = query.Where(expense => expense.Date >= startDate);
+        }
+
+        if (dateTo.HasValue && dateTo.Value.Date < DateTime.MaxValue.Date)
+        {
+            var endDateExclusive = dateTo.Value.Date.AddDays(1);
+            query = query.Where(expense => expense.Date < endDateExclusive);
+        }
 
         if (!string.IsNullOrWhiteSpace(selectedCategory))
         {
@@ -45,6 +62,8 @@ public class ExpensesController(ApplicationDbContext context) : Controller
             Total = expenses.Sum(expense => expense.Amount),
             SelectedCategory = selectedCategory,
             SearchTerm = searchTerm,
+            DateFrom = dateFrom?.Date,
+            DateTo = dateTo?.Date,
             SortOrder = normalizedSortOrder
         });
     }

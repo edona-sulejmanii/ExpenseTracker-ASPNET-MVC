@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Vizitori dhe përdoruesi i identifikuar duhet të kërkojnë shpenzimet sipas tekstit dhe të filtrojnë sipas kategorisë.
+Vizitori dhe përdoruesi i identifikuar duhet të kërkojnë shpenzimet sipas tekstit, të filtrojnë sipas kategorisë dhe intervalit të datave, si dhe të shohin shumën totale të rezultateve.
 
 ## Clarifications
 
@@ -16,6 +16,8 @@ Vizitori dhe përdoruesi i identifikuar duhet të kërkojnë shpenzimet sipas te
 
 - Kërkimi zbatohet në përshkrimin e shpenzimit.
 - Filtrimi përdor kategorinë exacte.
+- Filtrimi sipas datës përfshin datat e fillimit dhe të mbarimit.
+- Shuma totale llogaritet vetëm mbi shpenzimet që përputhen me të gjithë filtrat.
 - Renditja mbetet `newest` ose `oldest`.
 - Kërkimi dhe filtrimi nuk zbulojnë asnjë pronar.
 
@@ -37,6 +39,8 @@ Si përdorues i faqes, dua të gjej shpenzime sipas përshkrimit dhe kategorisë
 - FR-SF-003: Kërkimi është insensitive ndaj hapësirave në fillim/fund.
 - FR-SF-004: Operatorët SQL wildcard trajtohen si tekst, jo si pattern.
 - FR-SF-005: Nëse nuk ka rezultat, shfaqet mesazhi në UI.
+- FR-SF-006: Lista mund të filtrohet me datë fillimi dhe datë mbarimi gjithëpërfshirëse.
+- FR-SF-007: UI shfaq shumën totale të rezultateve pas zbatimit të filtrave.
 
 ## Success criteria
 
