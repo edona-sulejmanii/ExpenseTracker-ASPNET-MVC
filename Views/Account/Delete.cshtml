@@ -1,0 +1,20 @@
+@model Microsoft.AspNetCore.Identity.IdentityUser
+@{
+    ViewData["Title"] = "Fshi llogarinë";
+}
+
+<h1 class="h2 mb-4">Fshi llogarinë</h1>
+
+@if (TempData["AccountDeleteError"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="alert alert-warning">
+    Fshirja do të transferojë shpenzimet e tua te administratori i vlefshëm dhe do të fshijë llogarinë.
+</div>
+
+<form asp-action="DeleteConfirmed" method="post">
+    <button type="submit" class="btn btn-danger">Fshi llogarinë</button>
+    <a asp-controller="Expenses" asp-action="Index" class="btn btn-outline-secondary">Anulo</a>
+</form>

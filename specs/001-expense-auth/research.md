@@ -61,9 +61,15 @@
 - Fjalëkalimi kontrollohet për minimumi 12 karaktere dhe të paktën një shkronjë të madhe,
   një të vogël, një numër dhe një simbol. Gabimet vlerësohen pa printuar vlerën e fjalëkalimit.
 - Fjalëkalimi nuk shkruhet kurrë në log, appsettings.json, kod ose dokumentacion.
+- Gjatë nisjes lexohen vetëm `InitialAdmin:Email` dhe `InitialAdmin:Password`.
 - Pasi seed-i është i vlefshëm, krijohen rolet nëse mungojnë dhe llogaria me email-in e caktuar
   caktohet roli `Admin`. Seed-i nuk krijon administrator të dytë nëse ekziston tashmë një llogari
   me rolin `Admin`.
+- Nëse email-i i konfiguruar i përket një llogarie ekzistuese me rol `User`, seed-i nuk e promovon
+  atë llogari në `Admin`.
+- Konfigurimi i munguar, i pavlefshëm ose passwordi i invaliduar nuk krijon administrator;
+  nisja vazhdon dhe shpenzimet pa pronar mbeten të pandryshuara.
+- Paralajmërimet për konfigurim të paplotë ose të pavlefshëm logohen pa email, password ose të dhëna sekrete.
 
 **Alternativat e shqyrtuara**:
 - Sekret i vendosur në kod: refuzohet plotësisht.

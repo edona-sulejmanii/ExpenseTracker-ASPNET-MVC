@@ -8,9 +8,9 @@
 
 **Purpose**: Përgatitja e projektit dhe e strukturës së testeve
 
-- [ ] T001 Verify .NET 10/ASP.NET Core dependencies and SQLite setup in ExpenseTrackerApp.csproj
-- [ ] T002 Create xUnit test project under tests/ExpenseTrackerApp.Tests with project reference to ExpenseTrackerApp.csproj
-- [ ] T003 Add test infrastructure dependencies and solution/project discovery configuration in tests/ExpenseTrackerApp.Tests/ExpenseTrackerApp.Tests.csproj
+- [X] T001 Verify .NET 10 dependencies, including Microsoft.EntityFrameworkCore.Sqlite 10.0.0, Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.0, Microsoft.EntityFrameworkCore.Design 10.0.0, dotnet-ef 10.0.0 local tool setup, and SQLite setup in ExpenseTrackerApp.csproj
+- [X] T002 Create xUnit test project under tests/ExpenseTrackerApp.Tests with project reference to ExpenseTrackerApp.csproj
+- [X] T003 Add test infrastructure dependencies and solution/project discovery configuration in tests/ExpenseTrackerApp.Tests/ExpenseTrackerApp.Tests.csproj
 
 ---
 
@@ -20,15 +20,16 @@
 
 **⚠️ CRITICAL**: Asnjë story nuk duhet të fillojë përpara përfundimit të kësaj faze
 
-- [ ] T004 Configure Identity, roles, password policy, lockout, and cookie session in Program.cs
-- [ ] T005 Extend ApplicationDbContext to IdentityDbContext<IdentityUser> and map Expenses in Data/ApplicationDbContext.cs
-- [ ] T006 Add nullable OwnerId navigation to Expense and Identity owner navigation according to data-model.md Shpenzimi.OwnerId in Models/Expense.cs
-- [ ] T007 Add EF Core migration for the existing Expenses schema, Identity tables, and nullable data-model.md Shpenzimi.OwnerId in Migrations/
-- [ ] T008 Replace EnsureCreated startup logic with legacy-schema detection and Database.Migrate() in Program.cs
-- [ ] T009 Implement startup services for roles and secure initial-admin seeding in Services/AdminSeedService.cs
-- [ ] T010 Implement startup transfer of NULL owner expenses to the initial admin and account-deletion transfer helper in Services/ExpenseOwnershipService.cs
-- [ ] T011 Register authentication, ownership, and admin-seed services through dependency injection in Program.cs
-- [ ] T012 Add shared antiforgery and unauthorized request handling configuration in Program.cs
+- [X] T004 Configure Identity, roles, password policy, lockout, and cookie session in Program.cs
+- [X] T005 Extend ApplicationDbContext to IdentityDbContext<IdentityUser> and map Expenses in Data/ApplicationDbContext.cs
+- [X] T006 Add nullable OwnerId navigation to Expense and Identity owner navigation according to data-model.md Shpenzimi.OwnerId in Models/Expense.cs
+- [X] T051 [US4] Perform and document a verified pre-migration SQLite backup and restoration procedure before EF migrations: stop the application or block writes, verify expenses.db integrity, copy expenses.db to a timestamped recovery location outside the active database location, preserve existing expenses.db.bak without modifying or deleting it, verify the copied backup with SQLite integrity and expense row-count checks, record the restore procedure, verify that migration proceeds only after backup verification, and prohibit destructive migration recovery such as deleting expenses.db or expenses.db.bak
+- [X] T007 After T051 and migration-tool verification, add EF Core migrations for the existing Expenses schema, Identity tables, and nullable data-model.md Shpenzimi.OwnerId in Migrations/
+- [X] T008 After T051 backup verification and T007 migration generation, replace EnsureCreated startup logic with legacy-schema detection and Database.Migrate() in Program.cs
+- [X] T009 Implement secure, idempotent initial-admin startup seeding in Services/AdminSeedService.cs, including Identity PasswordOptions validation, existing-User-email handling, existing-Admin handling, missing/invalid configuration warnings, and secret-free logging
+- [X] T010 Implement startup transfer of NULL-owner expenses only after successful initial-admin seed, and implement the separate account-deletion transfer helper using the I2 recipient rule in Services/ExpenseOwnershipService.cs
+- [X] T011 Register authentication, ownership, and admin-seed services through dependency injection in Program.cs
+- [X] T012 Add shared antiforgery and unauthorized request handling configuration in Program.cs
 
 **Checkpoint**: Infrastrukturë gati — story-të mund të zbatohen në mënyrë të pavarur
 
@@ -42,15 +43,15 @@
 
 ### Tests for User Story 1
 
-- [ ] T013 [P] [US1] Create public-list integration tests in tests/ExpenseTrackerApp.Tests/Controllers/ExpensesPublicTests.cs
-- [ ] T014 [P] [US1] Create authorization tests proving Create/Edit/Delete require authentication in tests/ExpenseTrackerApp.Tests/Controllers/ExpensesAuthorizationTests.cs
+- [X] T013 [P] [US1] Create public-list integration tests in tests/ExpenseTrackerApp.Tests/Controllers/ExpensesPublicTests.cs
+- [X] T014 [P] [US1] Create authorization tests proving Create/Edit/Delete require authentication in tests/ExpenseTrackerApp.Tests/Controllers/ExpensesAuthorizationTests.cs
 
 ### Implementation for User Story 1
 
-- [ ] T015 [US1] Add [Authorize] to protected Expense Create/Edit/Delete actions in Controllers/ExpensesController.cs
-- [ ] T016 [US1] Hide Create/Edit/Delete controls and creator data for unauthenticated users in Views/Expenses/Index.cshtml
-- [ ] T017 [US1] Ensure Index remains public and returns no creator fields in Controllers/ExpensesController.cs
-- [ ] T018 [US1] Add login/register links and authenticated-user controls to Views/Shared/_Layout.cshtml
+- [X] T015 [US1] Add [Authorize] to protected Expense Create/Edit/Delete actions in Controllers/ExpensesController.cs
+- [X] T016 [US1] Hide Create/Edit/Delete controls and creator data for unauthenticated users in Views/Expenses/Index.cshtml
+- [X] T017 [US1] Ensure Index remains public and returns no creator fields in Controllers/ExpensesController.cs
+- [X] T018 [US1] Add login/register links and authenticated-user controls to Views/Shared/_Layout.cshtml
 
 **Checkpoint**: User Story 1 funksionon pavarësisht dhe vizitori është i kufizuar vetëm në lexim
 
@@ -64,21 +65,21 @@
 
 ### Tests for User Story 2
 
-- [ ] T019 [P] [US2] Create registration, login, logout, password-policy, account-deletion transfer of all user expenses to the initial admin, and post-deletion action rejection tests in tests/ExpenseTrackerApp.Tests/Controllers/AccountTests.cs
-- [ ] T020 [P] [US2] Create owner authorization tests for Expense Edit/Delete in tests/ExpenseTrackerApp.Tests/Controllers/ExpenseOwnershipTests.cs
-- [ ] T021 [P] [US2] Create lockout and 30-minute idle-cookie tests in tests/ExpenseTrackerApp.Tests/Authentication/SessionPolicyTests.cs
+- [X] T019 [P] [US2] Create controller/integration tests for registration, login, logout, password policy, account-deletion HTTP flow, final-active-Admin self-deletion rejection with unchanged account/roles/expenses, no-valid-recipient rejection response, post-deletion authorization rejection, and the observed transfer result in tests/ExpenseTrackerApp.Tests/Controllers/AccountTests.cs
+- [X] T020 [P] [US2] Create owner authorization tests for Expense Edit/Delete in tests/ExpenseTrackerApp.Tests/Controllers/ExpenseOwnershipTests.cs
+- [X] T021 [P] [US2] Create lockout and 30-minute idle-cookie tests in tests/ExpenseTrackerApp.Tests/Authentication/SessionPolicyTests.cs
 
 ### Implementation for User Story 2
 
-- [ ] T022 [US2] Add Register/Login request models and validation in Models/AccountViewModels.cs
-- [ ] T023 [US2] Implement Account Register/Login/Logout/Get/Delete actions and public User-only role assignment in Controllers/AccountController.cs
-- [ ] T024 [US2] Create registration view with Data Annotations and server-validation feedback in Views/Account/Register.cshtml
-- [ ] T025 [US2] Create login view with lockout and antiforgery handling in Views/Account/Login.cshtml
-- [ ] T026 [US2] Assign the current Identity user to data-model.md Shpenzimi.OwnerId in protected Create actions in Controllers/ExpensesController.cs
-- [ ] T027 [US2] Restrict server-side Edit/Delete to OwnerId of the current user or an Admin in Controllers/ExpensesController.cs
-- [ ] T028 [US2] Hide Edit/Delete controls in Views/Expenses/Index.cshtml when the current user does not own the expense or lack Admin
-- [ ] T029 [US2] Implement account deletion that transfers expenses to the initial admin per data-model.md Përdoruesi/Fshirja and Shpenzimi.OwnerId in Controllers/AccountController.cs
-- [ ] T030 [US2] Add account deletion confirmation and logout UI in Views/Account/Delete.cshtml and Views/Shared/_Layout.cshtml
+- [X] T022 [US2] Add Register/Login request models and validation in Models/AccountViewModels.cs
+- [X] T023 [US2] Implement Account Register/Login/Logout/Get/Delete actions and public User-only role assignment in Controllers/AccountController.cs
+- [X] T024 [US2] Create registration view with Data Annotations and server-validation feedback in Views/Account/Register.cshtml
+- [X] T025 [US2] Create login view with lockout and antiforgery handling in Views/Account/Login.cshtml
+- [X] T026 [US2] Assign the current Identity user to data-model.md Shpenzimi.OwnerId in protected Create actions in Controllers/ExpensesController.cs
+- [X] T027 [US2] Restrict server-side Edit/Delete to OwnerId of the current user or an Admin in Controllers/ExpensesController.cs
+- [X] T028 [US2] Hide Edit/Delete controls in Views/Expenses/Index.cshtml when the current user does not own the expense or lack Admin
+- [X] T029 [US2] Implement account deletion for the current authenticated user in one EF Core transaction: before opening or committing the transaction, resolve and validate the I2 recipient and reject final-active-Admin or missing/invalid-recipient cases; update OwnerId for every affected expense, delete the account, and end the session; if validation or any database operation fails, roll back every OwnerId update and account deletion in Controllers/AccountController.cs
+- [X] T030 [US2] Add account deletion confirmation and logout UI in Views/Account/Delete.cshtml and Views/Shared/_Layout.cshtml
 
 **Checkpoint**: Përdoruesi mund të regjistrohet dhe të kryejë vetëm veprimet e pronës së tij
 
@@ -92,14 +93,14 @@
 
 ### Tests for User Story 3
 
-- [ ] T031 [P] [US3] Create role and cross-owner authorization tests in tests/ExpenseTrackerApp.Tests/Controllers/AdminExpenseTests.cs
-- [ ] T032 [P] [US3] Create role-assignment tests proving public registration cannot create Admin users in tests/ExpenseTrackerApp.Tests/Controllers/PublicRegistrationRoleTests.cs
+- [X] T031 [P] [US3] Create role and cross-owner authorization tests in tests/ExpenseTrackerApp.Tests/Controllers/AdminExpenseTests.cs
+- [X] T032 [P] [US3] Create role-assignment tests proving public registration cannot create Admin users in tests/ExpenseTrackerApp.Tests/Controllers/PublicRegistrationRoleTests.cs
 
 ### Implementation for User Story 3
 
-- [ ] T033 [US3] Add Admin-role checks to server-side Expense Edit/Delete actions in Controllers/ExpensesController.cs
-- [ ] T034 [US3] Show Edit/Delete controls to Admin users for every expense in Views/Expenses/Index.cshtml
-- [ ] T035 [US3] Add consistent Forbidden/NotFound handling for cross-owner unauthorized actions in Controllers/ExpensesController.cs
+- [X] T033 [US3] Add Admin-role checks to server-side Expense Edit/Delete actions in Controllers/ExpensesController.cs
+- [X] T034 [US3] Show Edit/Delete controls to Admin users for every expense in Views/Expenses/Index.cshtml
+- [X] T035 [US3] Add consistent Forbidden/NotFound handling for cross-owner unauthorized actions in Controllers/ExpensesController.cs
 
 **Checkpoint**: Admini menaxhon çdo shpenzim, ndërsa përdoruesi i zakonshëm mbetet i kufizuar te shpenzimet e veta
 
@@ -113,17 +114,17 @@
 
 ### Tests for User Story 4
 
-- [ ] T036 [P] [US4] Create initial-admin seed tests for valid configuration, missing configuration, and an existing Admin account in tests/ExpenseTrackerApp.Tests/Services/AdminSeedServiceTests.cs
-- [ ] T037 [P] [US4] Create legacy/NULL-owner migration and transfer tests in tests/ExpenseTrackerApp.Tests/Services/ExpenseOwnershipServiceTests.cs
-- [ ] T038 [P] [US4] Add source scan test that fails if an administrator password appears in source, appsettings, or documentation in tests/ExpenseTrackerApp.Tests/Configuration/SecretSourceTests.cs
+- [X] T036 [P] [US4] Create initial-admin seed tests for valid configuration, missing configuration, invalid password, existing Admin account, existing User email, repeated seed execution, and secret-free warnings in tests/ExpenseTrackerApp.Tests/Services/AdminSeedServiceTests.cs
+- [X] T037 [P] [US4] Create legacy/NULL-owner migration and transfer tests, including preservation of existing expense rows and verified backup/restoration behavior on migration failure in tests/ExpenseTrackerApp.Tests/Services/ExpenseOwnershipServiceTests.cs
+- [X] T038 [P] [US4] Add source scan test that fails if an administrator password appears in source, appsettings, or documentation in tests/ExpenseTrackerApp.Tests/Configuration/SecretSourceTests.cs
 
 ### Implementation for User Story 4
 
-- [ ] T039 [US4] Bind AdminSeed:Email and AdminSeed:Password only from external configuration in Services/AdminSeedService.cs
-- [ ] T040 [US4] Validate initial-admin password against the 12-character complexity policy before creating the account in Services/AdminSeedService.cs
-- [ ] T041 [US4] Make seed idempotent by creating the initial Admin only from valid AdminSeed configuration and only when no Admin exists, while keeping public registration User-only in Services/AdminSeedService.cs
-- [ ] T042 [US4] Execute NULL-owner expense transfer to the initial admin after successful migration and seed according to data-model.md Shpenzimi.OwnerId in Program.cs and Services/ExpenseOwnershipService.cs
-- [ ] T043 [US4] Document local user-secrets and Azure App Settings without password values in README.md
+- [X] T039 [US4] Bind InitialAdmin:Email and InitialAdmin:Password only from external configuration and log missing or invalid startup configuration without logging secret values in Services/AdminSeedService.cs
+- [X] T040 [US4] Validate initial-admin password against the 12-character complexity policy before creating the account in Services/AdminSeedService.cs
+- [X] T041 [US4] Implement a secret-safe, idempotent initial-admin seed that validates Identity PasswordOptions, never promotes an existing User account to Admin, and never creates a second Admin in Services/AdminSeedService.cs
+- [X] T042 [US4] After successful migration and successful initial-admin seed, transfer NULL-owner expenses only to the initial admin and document that startup transfer is separate from account-deletion transfer in Program.cs and Services/ExpenseOwnershipService.cs
+- [X] T043 [US4] Document local user-secrets and Azure App Settings without password values in README.md
 
 **Checkpoint**: Administratori krijohet në mënyrë të sigurt, idempotente dhe pa sekret të versionuar
 
@@ -133,12 +134,17 @@
 
 **Purpose**: Përmirësime të përbashkëta, siguri dhe verifikim i plotë
 
-- [ ] T044 Add or update validation summaries and antiforgery UI behavior in Views/Account/*.cshtml and Views/Expenses/*.cshtml
-- [ ] T045 [P] Add test coverage for invalid expense fields and server-side model validation in tests/ExpenseTrackerApp.Tests/Models/ExpenseValidationTests.cs
-- [ ] T046 [P] Verify no authenticated action exposes another user's data beyond public list behavior in tests/ExpenseTrackerApp.Tests/Controllers/ExpensePrivacyTests.cs
-- [ ] T047 [P] Review Azure SQLite startup and storage configuration in azure.yaml and infra/ without versioning secrets
-- [ ] T048 Run the Quickstart end-to-end validation steps and document actual results in specs/001-expense-auth/quickstart.md
-- [ ] T049 Run dotnet test tests/ExpenseTrackerApp.Tests and dotnet build for final validation
+- [X] T044 Add or update validation summaries and antiforgery UI behavior in Views/Account/*.cshtml and Views/Expenses/*.cshtml
+- [X] T045 [P] Add test coverage for invalid expense fields and server-side model validation in tests/ExpenseTrackerApp.Tests/Models/ExpenseValidationTests.cs
+- [X] T046 [P] Verify no authenticated action exposes another user's data beyond public list behavior in tests/ExpenseTrackerApp.Tests/Controllers/ExpensePrivacyTests.cs
+- [X] T047 [P] Review Azure SQLite startup and storage configuration in azure.yaml and infra/ without versioning secrets
+- [X] T048 Run the Quickstart end-to-end validation, including T051 backup verification, migration, expense-row preservation, and restoration validation, and document actual results in specs/001-expense-auth/quickstart.md
+- [X] T049 Run dotnet test tests/ExpenseTrackerApp.Tests and dotnet build for final validation
+- [X] T050 [P] [US2] Create service/unit tests for ExpenseOwnershipService: test startup NULL-owner transfer after successful seed and I2 recipient resolution for account deletion; when InitialAdmin:Email is configured, select only the matching active Admin and refuse when no matching active Admin exists even if another Admin exists; without a configured email, select the sole active Admin or refuse when multiple active Admins exist; refuse any operation without a valid recipient; test atomic account-deletion transfer by updating OwnerId for every affected expense and deleting the account in one transaction, verify complete rollback on any OwnerId or account-deletion failure, reject final-active-Admin self-deletion, and verify that User/Admin roles remain unchanged in tests/ExpenseTrackerApp.Tests/Services/ExpenseOwnershipServiceTests.cs
+
+## Phase 8: Convergence
+
+- [X] T052 Exclude the account being deleted from I2 recipient candidates and add a regression test for configured-email/active-Admin selection per FR-015 (partial)
 
 ---
 
@@ -150,6 +156,7 @@
 - **Foundational (Phase 2)**: Varet nga Setup dhe bllokon të gjitha user stories
 - **User Stories (Phase 3+)**: Varet nga Foundational dhe mund të ekzekutohet pasi përfundon faza
 - **Polish (Phase 7)**: Varet nga të gjitha story-të e zgjedhura
+- **Pre-migration prerequisite**: T051 duhet të përfundojë dhe backup/restoration procedura duhet të verifikohet përpara T007 dhe T008
 
 ### User Story Dependencies
 

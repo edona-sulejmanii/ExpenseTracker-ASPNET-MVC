@@ -12,11 +12,11 @@
 
 ### Session 2026-12-14
 
-- Q: Çfarë duhet të bëhet me shpenzimet pa pronar, si ato ekzistuese dhe ato të përdoruesve të fshirë? → A: Të ruhen dhe të transferohen te administratori fillestar.
+- Q: Çfarë duhet të bëhet me shpenzimet pa pronar, si ato ekzistuese dhe ato të përdoruesve të fshirë? → A: Shpenzimet pa pronar të startup-it ruhen dhe transferohen te administratori fillestar vetëm pas një seed-i të suksesshëm. Shpenzimet e një llogarie të fshirë ruhen dhe transferohen te marrësi i vlefshëm i përcaktuar nga rregulli I2.
 - Q: A duhet të shfaqet emri i krijuesit në listën e shpenzimeve për vizitorët? → A: Emri i krijuesit nuk shfaqet për vizitorët.
 - Q: Cilat rregulla duhet të ndiqen për fjalëkalimet e përdoruesve? → A: Minimumi 12 karaktere, me shkronjë të madhe, të vogël, numër dhe simbol.
 - Q: Cili rregull duhet të zbatohet pas hyrjeve të dështuara dhe sa kohë duhet të zgjasë një seancë aktive? → A: Bllokim 15-minutësh pas 5 dështimeve; seancë 30-minutëshe pa aktivitet.
-- Q: Çfarë duhet të ndodhë me shpenzimet kur fshihet llogaria e pronarit? → A: Shpenzimet ruhen dhe transferohen te administratori fillestar.
+- Q: Çfarë duhet të ndodhë me shpenzimet kur fshihet llogaria e pronarit? → A: Shpenzimet ruhen dhe transferohen te marrësi i vlefshëm i përzgjedhur sipas rregullit I2. Nëse nuk ekziston marrës i vlefshëm, fshirja refuzohet dhe të dhënat nuk ndryshohen.
 - Q: Si duhet të krijohet administratori fillestar dhe a mund të zgjedhë regjistrimi publik rolin administrator? → A: Administratori krijohet nga një konfigurim i sigurt në nisjen e parë, me një email të caktuar; regjistrimi publik krijon vetëm përdorues të zakonshëm.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -52,6 +52,7 @@ Një person krijon një llogari, hyn në aplikacion dhe mund të krijojë, ndrys
 3. **Given** përdoruesi ka krijuar një shpenzim, **When** ai ndryshon ose fshin atë shpenzim, **Then** ndryshimi dhe fshirja lejohen.
 4. **Given** përdoruesi përpiqet të ndryshojë ose të fshijë një shpenzim të një përdoruesi tjetër, **When** sistemi kontrollon pronësinë, **Then** veprimi refuzohet.
 5. **Given** përdoruesi është i identifikuar, **When** ai zgjedh daljen, **Then** sesioni përfundon dhe veprimet e mbrojtura kërkojnë identifikim përsëri.
+6. **Given** llogaria e identifikuar është administratori i vetëm aktiv, **When** ajo kërkon të fshijë llogarinë e vet, **Then** sistemi refuzon fshirjen dhe ruan të pandryshuara llogarinë, rolet dhe të gjitha shpenzimet.
 
 ---
 
@@ -94,7 +95,12 @@ Në një instalim të ri ekziston një llogari administratori që mund të përd
 - Çfarë ndodh kur një administrator përpiqet të kryejë një veprim pas daljes nga llogaria?
 - Çfarë ndodh kur regjistrimi përdor të dhëna të paplotësuara ose të pavlefshme?
 - Çfarë ndodh kur administratori fillestar përpiqet të krijohet dy herë?
-- Shpenzimet ekzistuese pa pronar dhe shpenzimet e një përdoruesi të fshirë ruhen dhe transferohen te administratori fillestar.
+- Çfarë ndodh kur email-i i administratorit fillestar i përket një llogarie ekzistuese User?
+- Çfarë ndodh kur konfigurimi i administratorit fillestar mungon, është i pavlefshëm ose dështojnë validimet e password-it?
+- Çfarë ndodh kur admini i fundit aktiv kërkon të fshijë llogarinë e vet?
+- Çfarë ndodh kur nuk ekziston administrator marrës i vlefshëm gjatë fshirjes së llogarisë?
+- Çfarë ndodh kur disa administratorë ekzistojnë dhe email-i i administratorit fillestar nuk është i konfiguruar?
+- Shpenzimet ekzistuese pa pronar ruhen dhe transferohen te administratori fillestar vetëm pas një seed-i të suksesshëm. Shpenzimet e një llogarie të fshirë transferohen te marrësi i vlefshëm i përzgjedhur sipas rregullit I2.
 
 ## Requirements *(mandatory)*
 
@@ -111,15 +117,14 @@ Në një instalim të ri ekziston një llogari administratori që mund të përd
 - **FR-009**: Administratorët MUST të mund të ndryshojnë dhe fshijnë shpenzimet e çdo përdoruesi.
 - **FR-010**: Sistemi MUST të refuzojë çdo veprim të paautorizuar dhe të mos zbulojë shpenzime të paautorizuara.
 - **FR-011**: Sistemi MUST të ruajë rolin administrator dhe rolin përdorues për çdo llogari.
-- **FR-012**: Sistemi MUST të krijojë një administrator fillestar gjatë konfigurimit fillestar.
 - **FR-013**: Kredencialet e administratorit fillestar MUST të sigurohen përmes konfigurimit të jashtëm dhe jo përmes kodit të burimit.
 - **FR-014**: Sistemi MUST të verifikojë të gjitha të dhënat hyrëse të përdoruesve dhe shpenzimeve përpara ruajtjes.
-- **FR-015**: Shpenzimet pa pronar, përfshirë shpenzimet ekzistuese dhe ato të një përdoruesi të fshirë, MUST të ruhen dhe të transferohen te administratori fillestar.
-- **FR-016**: Fjalëkalimet e përdoruesve MUST të kenë të paktën 12 karaktere dhe të përmbajnë shkronjë të madhe, shkronjë të vogël, numër dhe simbol.
+- **FR-015**: Shpenzimet pa pronar, përfshirë shpenzimet ekzistuese dhe ato të llogarive të fshira, MUST të ruhen pa humbur të dhëna. Gjatë nisjes, transferimi kryhet vetëm nëse konfigurimi i administratorit fillestar është i vlefshëm dhe seed-i përfundon me sukses. Gjatë fshirjes së llogarisë, transferimi kryhet vetëm te administratori marrës i vlefshëm i përcaktuar nga rregulli I2. Për çdo shpenzim të llogarisë së fshirë MUST të përditësohet `OwnerId`; përditësimet e `OwnerId` dhe fshirja e llogarisë MUST të kryhen në të njëjtin transaksion EF Core. Nëse ndonjë operacion dështon, i gjithë transaksioni MUST të rikthehet: as transferimi i `OwnerId`, as fshirja e llogarisë nuk ruhet. Nëse nuk ekziston marrës i vlefshëm, fshirja dhe transferimi refuzohen pa ndryshuar të dhëna.
+- **FR-016**: Passwordet e përdoruesve dhe passwordi i administratorit fillestar MUST të kenë së paku 12 karaktere dhe të përmbajnë të paktën një shkronjë të madhe, një shkronjë të vogël, një numër dhe një simbol. Këto rregulla MUST të përputhen me ASP.NET Core Identity `PasswordOptions` të konfiguruara nga aplikacioni.
 - **FR-017**: Pas 5 hyrjeve të dështuara për një llogari, sistemi MUST të bllokojë hyrjet e reja për 15 minuta.
 - **FR-018**: Sesioni i identifikuar MUST të skadojë pas 30 minutash pa aktivitet.
-- **FR-020**: Në nisjen e parë, administratori MUST të krijohet nga konfigurimi i sigurt me email të caktuar dhe pa sekret të koduar në burim.
-- **FR-021**: Regjistrimi publik MUST të krijojë vetëm përdorues me rolin përdorues dhe nuk MUST të lejojë zgjedhjen ose caktimin e rolit administrator.
+- **FR-019**: Në nisjen e parë, administrator fillestar MUST të krijohet vetëm nga konfigurimi i sigurt i vlefshëm që ofron `InitialAdmin:Email` dhe `InitialAdmin:Password`. Passwordi MUST të validohet para krijimit sipas të njëjtës politikë me ASP.NET Core Identity. Seed-i MUST të jetë idempotent dhe MUST të mos krijojë llogari shtesë kur ekziston një administrator. Nëse një llogari ekzistuese me rol User ka të njëjtin email, sistemi MUST të mos e promovojë automatikisht atë llogari në Admin. Nëse konfigurimi mungon, është i pavlefshëm ose seed-i dështon, aplikacioni MUST të vazhdojë pa krijuar administrator, MUST të mbajë shpenzimet pa pronar pa ndryshim dhe MUST të regjistrojë një paralajmërim të qartë në log pa vlera sekrete.
+- **FR-020**: Regjistrimi publik MUST të krijojë vetëm përdorues me rolin User dhe nuk MUST të lejojë përdoruesin të zgjedhë, dërgojë ose caktojë rolin Admin.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -143,7 +148,9 @@ Në një instalim të ri ekziston një llogari administratori që mund të përd
 
 - Identifikimi do të përdorë emër ose adresë email unike si identifikues dhe fjalëkalim të zgjedhur nga përdoruesi.
 - Administratori fillestar krijohet në nisjen e parë nga konfigurimi i sigurt me email të caktuar; fjalëkalimi furnizohet jashtë kodit dhe deponisë.
+- Nëse email-i i konfiguruar i përket një llogarie ekzistuese me rol User, llogaria nuk promovohet automatikisht në Admin.
+- Nëse konfigurimi mungon, është i pavlefshëm ose passwordi nuk kalon validimin, aplikacioni vazhdon pa krijuar administrator dhe shpenzimet pa pronar mbeten të pandryshuara.
 - Regjistrimi publik cakton automatikisht rolin përdorues dhe nuk ekspozon një fushë ose mundësi për zgjedhjen e rolit administrator.
 - Administratori fillestar krijohet vetëm përmes konfigurimit të sigurt të nisjes. Nëse një administrator ekziston tashmë, seed-i i konfigurimit nuk krijon një administrator të dytë.
-- Politika e fjalëkalimit do të ndjekë praktikën e zakonshme të sigurisë së aplikacioneve web; rregulla specifike shtesë s’janë të dhëna.
+- Passwordet e përdoruesve dhe të administratorit fillestar përdorin ASP.NET Core Identity PasswordOptions: minimumi 12 karaktere, me shkronjë të madhe, shkronjë të vogël, numër dhe simbol.
 - Lista e shpenzimeve do të jetë publike vetëm për lexim; shpenzimet e përdoruesve individualë nuk duhet të fshehen nga vizitorët nëse nuk kërkohet më tej.
