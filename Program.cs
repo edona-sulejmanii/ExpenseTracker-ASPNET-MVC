@@ -1,6 +1,5 @@
 using ExpenseTrackerApp.Data;
 using ExpenseTrackerApp.Services;
-using Microsoft.Data.Sqlite;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -44,82 +43,11 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    var connection = dbContext.Database.GetDbConnection();
-    await connection.OpenAsync();
+    await LegacySqliteMigrationInitializer.MigrateAsync(dbContext);
 
-    try
-    {
-        await using var command = connection.CreateCommand();
-        command.CommandText = """
-            SELECT COUNT(*) FROM sqlite_master
-            WHERE type = 'table' AND name = 'Expenses';
-            """;
-        var expensesTableExists = Convert.ToInt32(await command.ExecuteScalarAsync()) == 1;
-
-        await using var historyCommand = connection.CreateCommand();
-        historyCommand.CommandText = """
-            SELECT COUNT(*) FROM sqlite_master
-            WHERE type = 'table' AND name = '__EFMigrationsHistory';
-            """;
-        var migrationHistoryExists = Convert.ToInt32(await historyCommand.ExecuteScalarAsync()) == 1;
-
-        if (expensesTableExists && !migrationHistoryExists)
-        {
-            var isVerifiedLegacySchema =
-                await LegacySqliteSchemaVerifier.IsVerifiedAsync((SqliteConnection)connection);
-
-            if (!isVerifiedLegacySchema)
-            {
-                throw new InvalidOperationException(
-                    "Schema SQLite e vjetër nuk është e njohur. Migrimi u ndal për të shmangur humbjen e të dhënave.");
-            }
-
-            await using var transaction = await connection.BeginTransactionAsync();
-
-            await using var historyCreate = connection.CreateCommand();
-            historyCreate.Transaction = transaction;
-            historyCreate.CommandText = """
-                CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
-                    "MigrationId" TEXT NOT NULL CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY,
-                    "ProductVersion" TEXT NOT NULL
-                );
-                """;
-            await historyCreate.ExecuteNonQueryAsync();
-
-            await using var historyInsert = connection.CreateCommand();
-            historyInsert.Transaction = transaction;
-            historyInsert.CommandText = """
-                INSERT OR IGNORE INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-                VALUES ($migrationId, $productVersion);
-                """;
-            var migrationId = historyInsert.CreateParameter();
-            migrationId.ParameterName = "$migrationId";
-            migrationId.Value = "20261219183910_InitialExpenseSchema";
-            historyInsert.Parameters.Add(migrationId);
-            var productVersion = historyInsert.CreateParameter();
-            productVersion.ParameterName = "$productVersion";
-            productVersion.Value = "10.0.16";
-            historyInsert.Parameters.Add(productVersion);
-            await historyInsert.ExecuteNonQueryAsync();
-
-            await transaction.CommitAsync();
-        }
-        else if (!expensesTableExists && migrationHistoryExists)
-        {
-            throw new InvalidOperationException(
-                "Migrimi u ndal: historiku EF ekziston, por tabela Expenses mungon. Verifiko schema-në para migrimit.");
-        }
-
-        dbContext.Database.Migrate();
-
-        var startupInitialization =
-            scope.ServiceProvider.GetRequiredService<StartupInitializationService>();
-        await startupInitialization.InitializeAsync();
-    }
-    finally
-    {
-        await connection.CloseAsync();
-    }
+    var startupInitialization =
+        scope.ServiceProvider.GetRequiredService<StartupInitializationService>();
+    await startupInitialization.InitializeAsync();
 }
 
 if (!app.Environment.IsDevelopment())
